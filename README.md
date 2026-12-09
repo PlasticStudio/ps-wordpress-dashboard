@@ -11,7 +11,7 @@ The GitHub repository is `PlasticStudio/ps-wordpress-dashboard`; the WordPress.o
 1. Develop and review in Git as usual. WordPress.org SVN is for finished releases.
 2. Bump `Version` in `ps-dashboard.php` and `Stable tag` in `readme.txt` to the same new `X.Y.Z`; add a changelog entry. Update compatibility headers together and `Tested up to` in `readme.txt` after testing.
 3. Test on WordPress, commit the release, then run `python3 scripts/build-release.py`. Install and check the resulting `dist/ps-dashboard-X.Y.Z.zip` on a test site.
-4. Push the release commit. On GitHub, create a release with a new tag `X.Y.Z` or `vX.Y.Z` targeting that exact commit, then click **Publish release**.
+4. Push the release commit. On GitHub, create a release with a new tag **`vX.Y.Z`** (for example, `v1.0.0`) targeting that exact commit, then click **Publish release**. The `v` prefix and all three version numbers are required.
 5. The GitHub workflow checks the release and deploys it to WordPress.org SVN automatically. Check its result under **Actions** and complete any WordPress.org release confirmation, if enabled.
 6. Verify the public download/update. Never overwrite a published version; release a higher version for fixes.
 
@@ -23,7 +23,7 @@ After WordPress.org approves the plugin and grants SVN access:
 2. Request `ps-dashboard` as the WordPress.org slug. [.github/workflows/wordpress-org-release.yml](.github/workflows/wordpress-org-release.yml) already sets `SLUG: ps-dashboard` explicitly because this Git repository has a different name. If WordPress.org assigns a different slug, update the workflow and package naming before publishing.
 3. Commit and push the workflow and release files. Use the TLDR above for each release.
 
-The workflow uses [10up's WordPress.org deploy action](https://github.com/10up/action-wordpress-plugin-deploy) to update SVN trunk and create a version tag in one commit. It deploys the contents of our validated ZIP. GitHub draft releases and prereleases are skipped; ordinary commits and tag pushes do not deploy. The release tag must be `X.Y.Z` or `vX.Y.Z` and match the plugin Version and readme Stable tag; the optional `v` is removed for SVN. No local SVN installation is needed for automatic releases.
+The workflow uses [10up's WordPress.org deploy action](https://github.com/10up/action-wordpress-plugin-deploy) to update SVN trunk and create a version tag in one commit. It deploys the contents of our validated ZIP. GitHub draft releases and prereleases are skipped; ordinary commits and tag pushes do not deploy. The release tag must be `vX.Y.Z`; the numeric part must match the plugin Version and readme Stable tag. For example, GitHub tag `v1.0.0` requires `Version: 1.0.0` and `Stable tag: 1.0.0`, and publishes SVN tag `1.0.0`. Tags such as `1.0.0`, `v1.0`, or `latest` fail validation before deployment. No local SVN installation is needed for automatic releases.
 
 Initial WordPress.org submission/review is still manual. The workflow cannot publish until approval and SVN credentials are in place. Manual SVN instructions below are a fallback; use one publishing method per version.
 
