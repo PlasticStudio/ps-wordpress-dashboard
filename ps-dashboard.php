@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: PS Dashboard
- * Description: Adds a software status page to the WordPress dashboard.
- * Version: 1.0.1
+ * Description: An opinionated WordPress dashboard for common metrics.
+ * Version: 1.0.3
  * Author: Brad
  * Requires at least: 6.0
  * Requires PHP: 7.4

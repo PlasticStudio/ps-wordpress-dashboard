@@ -16,7 +16,7 @@ function ps_dashboard_register_panel($title, $callback, $capability = 'manage_op
 
 function ps_dashboard_is_ps_admin()
 {
-    $allowed_domain = '@psdigital.co.nz';
+    $allowed_domain = ps_dashboard_get_allowed_email_domain();
     $user = wp_get_current_user();
 
     if (!current_user_can('manage_options')) {

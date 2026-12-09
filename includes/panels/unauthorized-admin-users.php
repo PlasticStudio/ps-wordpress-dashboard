@@ -11,7 +11,7 @@ ps_dashboard_register_panel(
 
 function ps_dashboard_get_unauthorized_admin_issue_count()
 {
-    $allowed_domain = '@psdigital.co.nz';
+    $allowed_domain = ps_dashboard_get_allowed_email_domain();
     $admins = get_users([
         'role' => 'administrator',
         'orderby' => 'display_name',
@@ -32,7 +32,7 @@ function ps_dashboard_get_unauthorized_admin_issue_count()
 
 function ps_dashboard_render_unauthorized_admin_users()
 {
-    $allowed_domain = '@psdigital.co.nz';
+    $allowed_domain = ps_dashboard_get_allowed_email_domain();
     $admins = get_users([
         'role' => 'administrator',
         'orderby' => 'display_name',
@@ -46,7 +46,13 @@ function ps_dashboard_render_unauthorized_admin_users()
     ?>
     <?php if (!$unauthorized) : ?>
         <p class="ps-dashboard-pass">
-            <?php esc_html_e('Pass: all administrator emails use @psdigital.co.nz.', 'ps-dashboard'); ?>
+            <?php
+            echo esc_html(sprintf(
+                /* translators: %s: Allowed administrator email domain, including @. */
+                __('Pass: all administrator emails use %s.', 'ps-dashboard'),
+                $allowed_domain
+            ));
+            ?>
         </p>
     <?php else : ?>
         <table class="widefat striped">
