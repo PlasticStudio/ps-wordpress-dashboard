@@ -65,17 +65,17 @@ add_action('admin_notices', function () {
     <div class="notice notice-error">
         <p>
             <?php
-            printf(
-                /* translators: %d: number of issues */
-                esc_html(
+            echo esc_html(
+                sprintf(
+                    /* translators: %d: Number of issues found. */
                     _n(
                         '%d issue found. Please review.',
                         '%d issues found. Please review.',
                         $issue_count,
                         'ps-dashboard'
-                    )
-                ),
-                $issue_count
+                    ),
+                    $issue_count
+                )
             );
             ?>
             <a href="<?php echo esc_url($status_url); ?>">

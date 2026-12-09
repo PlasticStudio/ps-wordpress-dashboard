@@ -34,6 +34,9 @@ def main():
             raise ValueError(f"Missing {required} in {args.ref}; commit release files first")
     header = files["ps-dashboard.php"].decode("utf-8")
     readme = files["readme.txt"].decode("utf-8")
+    tested = re.search(r"^Tested up to:\s*(\d+\.\d+(?:\.\d+)?)\s*$", readme, re.M)
+    if not tested:
+        raise ValueError("readme.txt must include a numeric Tested up to WordPress version")
     version = re.search(r"^\s*\* Version:\s*(\S+)\s*$", header, re.M)
     stable = re.search(r"^Stable tag:\s*(\S+)\s*$", readme, re.M)
     if not version or not re.fullmatch(r"\d+\.\d+\.\d+", version[1]):
