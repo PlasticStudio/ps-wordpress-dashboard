@@ -1,0 +1,9 @@
+/dist/
+/.release/
+/.svn/
+/.wordpress-org-svn/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
