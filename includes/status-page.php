@@ -32,6 +32,44 @@ function ps_dashboard_get_issue_count()
     return $count;
 }
 
+function ps_dashboard_get_failed_checks()
+{
+    if (!ps_dashboard_is_ps_admin()) {
+        return [];
+    }
+
+    global $ps_dashboard_panels;
+    $failures = [];
+    foreach ($ps_dashboard_panels ?: [] as $panel) {
+        foreach ($panel->get_failures() as $row) {
+            $failures[] = [
+                'panel' => $panel->get_title(),
+                'name' => $row['name'] ?? __('Check', 'ps-dashboard'),
+                'details' => $panel->get_failure_details($row),
+                'result' => $row['result'],
+                'passes' => false,
+            ];
+        }
+    }
+    return $failures;
+}
+
+function ps_dashboard_render_failure_summary()
+{
+    // Render with the common component without registering/counting failures twice.
+    $summary = new PS_Dashboard_Panel([
+        'title' => __('Failed checks', 'ps-dashboard'),
+        'rows' => 'ps_dashboard_get_failed_checks',
+        'success_message' => __('No failed checks found.', 'ps-dashboard'),
+        'columns' => [
+            'panel' => __('Panel', 'ps-dashboard'),
+            'name' => __('Check', 'ps-dashboard'),
+            'details' => __('Details', 'ps-dashboard'),
+        ],
+    ]);
+    $summary->render();
+}
+
 add_action('admin_notices', function () {
     if (!ps_dashboard_is_ps_admin()) {
         return;
@@ -104,6 +142,8 @@ function ps_dashboard_render_status_page()
             .ps-dashboard-status .ps-dashboard-fail { color: #b32d2e; font-weight: 600; }
             .ps-dashboard-status .ps-dashboard-pass { color: #1a7f37; font-weight: 600; }
         </style>
+
+        <?php ps_dashboard_render_failure_summary(); ?>
 
         <?php foreach ($ps_dashboard_panels ?: [] as $panel) : ?>
             <?php $panel->render(); ?>

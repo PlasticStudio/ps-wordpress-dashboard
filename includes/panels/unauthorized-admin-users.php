@@ -9,7 +9,8 @@ ps_dashboard_register_panel('unauthorized-admin-users', [
         'name' => __('Administrator', 'ps-dashboard'),
         'email' => __('Email', 'ps-dashboard'),
     ],
-    'empty_message' => sprintf(
+    'failures_only' => true,
+    'success_message' => sprintf(
         /* translators: %s: Allowed administrator email domain, including @. */
         __('Pass: all administrator emails use %s.', 'ps-dashboard'),
         ps_dashboard_get_allowed_email_domain()

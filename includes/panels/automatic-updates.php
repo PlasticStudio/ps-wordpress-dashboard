@@ -93,7 +93,7 @@ function ps_dashboard_get_automatic_update_checks()
             $details = __('An update is listed, but no download package is available.', 'ps-dashboard');
         }
         $checks[] = [
-            'name' => ($plugin['Name'] ?: $file) . ' (' . $file . ')',
+            'name' => $plugin['Name'] ?: $file,
             'passes' => $enabled ? (bool) $allowed : null,
             'details' => $enabled ? $details : __('Blocked by the automatic updater setting above.', 'ps-dashboard'),
         ];

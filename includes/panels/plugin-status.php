@@ -31,7 +31,6 @@ function ps_dashboard_get_plugin_status_checks()
             && (!empty($known->new_version) && version_compare($known->new_version, $plugin['Version'], '=='));
         $rows[] = [
             'name' => $plugin['Name'] ?: $file,
-            'name_detail' => $file,
             'version' => $plugin['Version'],
             'state' => is_plugin_active($file) ? __('Active', 'ps-dashboard') : __('Inactive', 'ps-dashboard'),
             'available' => $pending ? ($offer->new_version ?? '') : '',
@@ -42,7 +41,6 @@ function ps_dashboard_get_plugin_status_checks()
     foreach (get_mu_plugins() as $file => $plugin) {
         $rows[] = [
             'name' => $plugin['Name'] ?: $file,
-            'name_detail' => $file,
             'version' => $plugin['Version'],
             'state' => __('Must-use', 'ps-dashboard'),
             'available' => '',

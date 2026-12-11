@@ -24,6 +24,8 @@ final class PS_Dashboard_Panel
                 'details' => __('Details', 'ps-dashboard'),
             ],
             'empty_message' => __('No results to display.', 'ps-dashboard'),
+            'success_message' => '',
+            'failures_only' => false,
         ];
         // Every panel uses the same result column and status styling.
         $this->definition['columns']['result'] = __('Result', 'ps-dashboard');
@@ -50,7 +52,35 @@ final class PS_Dashboard_Panel
 
     public function get_issue_count()
     {
-        return $this->can_view() ? ps_dashboard_count_failed_checks($this->get_rows()) : 0;
+        return count($this->get_failures());
+    }
+
+    public function get_title()
+    {
+        return $this->definition['title'];
+    }
+
+    public function get_failures()
+    {
+        return $this->can_view() ? array_values(array_filter($this->get_rows(), function ($row) {
+            return $row['passes'] === false;
+        })) : [];
+    }
+
+    public function get_failure_details(array $row)
+    {
+        if (!empty($row['details'])) {
+            return $row['details'];
+        }
+        $details = [];
+        foreach ($this->definition['columns'] as $key => $column) {
+            if (in_array($key, ['name', 'result'], true) || !isset($row[$key]) || $row[$key] === '') {
+                continue;
+            }
+            $label = is_array($column) ? $column['label'] : $column;
+            $details[] = $label . ': ' . $row[$key];
+        }
+        return implode('; ', $details);
     }
 
     public function render()
@@ -59,6 +89,11 @@ final class PS_Dashboard_Panel
             return;
         }
         $rows = $this->get_rows();
+        $failures = $this->get_failures();
+        $show_success = $this->definition['success_message'] !== '' && !$failures;
+        if ($this->definition['failures_only']) {
+            $rows = $failures;
+        }
         $columns = $this->definition['columns'];
         ?>
         <section class="ps-dashboard-panel">
@@ -66,6 +101,9 @@ final class PS_Dashboard_Panel
             <?php if ($this->definition['description'] !== '') : ?>
                 <p><?php echo esc_html($this->definition['description']); ?></p>
             <?php endif; ?>
+            <?php if ($show_success) : ?>
+                <p class="ps-dashboard-pass"><?php echo esc_html($this->definition['success_message']); ?></p>
+            <?php else : ?>
             <table class="widefat striped">
                 <thead>
                     <tr>
@@ -105,6 +143,7 @@ final class PS_Dashboard_Panel
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            <?php endif; ?>
         </section>
         <?php
     }
