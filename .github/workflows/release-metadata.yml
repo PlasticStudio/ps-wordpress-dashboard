@@ -1,0 +1,47 @@
+name: Check release metadata
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-metadata:
+    name: Release metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate version and changelog
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          version="$(sed -n 's/^ \* Version: //p' ps-dashboard.php)"
+          base_version="$(git show "${BASE_SHA}:ps-dashboard.php" | sed -n 's/^ \* Version: //p')"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+             [[ ! "$base_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Plugin versions must use X.Y.Z."
+            exit 1
+          fi
+          if [[ "$version" == "$base_version" ]] ||
+             [[ "$(printf '%s\n' "$base_version" "$version" | sort -V | head -n 1)" != "$base_version" ]]; then
+            echo "::error::Bump the plugin version above main ($base_version) before merging."
+            exit 1
+          fi
+          if ! grep -Fxq "Stable tag: $version" readme.txt; then
+            echo "::error::readme.txt Stable tag must match plugin version $version."
+            exit 1
+          fi
+          if ! grep -Fxq "= $version =" readme.txt; then
+            echo "::error::Add a readme.txt changelog entry for $version."
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/v$version"; then
+            echo "::error::Tag v$version already exists; choose a new version."
+            exit 1
+          fi
+          echo "Release metadata is ready for v$version."

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PS Dashboard
  * Description: A WordPress health/status dashboard for PS/digital sites.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Plugin URI: https://github.com/PlasticStudio/ps-wordpress-dashboard
  * Update URI: https://github.com/PlasticStudio/ps-wordpress-dashboard
  * Author: Brad
