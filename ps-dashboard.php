@@ -24,8 +24,16 @@ require_once __DIR__ . '/includes/panel.php';
 require_once __DIR__ . '/includes/status-page.php';
 
 require_once __DIR__ . '/includes/panels/unauthorized-admin-users.php';
-require_once __DIR__ . '/includes/panels/software-status.php';
-require_once __DIR__ . '/includes/panels/plugin-status.php';
 require_once __DIR__ . '/includes/panels/environment.php';
 require_once __DIR__ . '/includes/panels/automatic-updates.php';
 require_once __DIR__ . '/includes/panels/cron-health.php';
+require_once __DIR__ . '/includes/panels/software-status.php';
+require_once __DIR__ . '/includes/panels/plugin-status.php';
+
+add_action('init', function () {
+    /**
+     * Register site-specific panels after plugins and the theme have loaded.
+     * Use ps_dashboard_register_panel() with a unique ID and a panel definition.
+     */
+    do_action('ps_dashboard_register_panels');
+}, 20);
