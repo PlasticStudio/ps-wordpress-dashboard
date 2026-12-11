@@ -1,9 +1,5 @@
 /dist/
-/.release/
-/.svn/
-/.wordpress-org-svn/
-__pycache__/
-*.pyc
+/vendor/
 .DS_Store
 .idea/
 .vscode/

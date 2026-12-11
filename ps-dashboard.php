@@ -1,8 +1,10 @@
 <?php
 /**
  * Plugin Name: PS Dashboard
- * Description: An opinionated WordPress dashboard for common metrics.
- * Version: 1.0.3
+ * Description: A WordPress health/status dashboard for PS/digital sites.
+ * Version: 1.0.0
+ * Plugin URI: https://github.com/PlasticStudio/ps-wordpress-dashboard
+ * Update URI: https://github.com/PlasticStudio/ps-wordpress-dashboard
  * Author: Brad
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -13,9 +15,17 @@
 
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/includes/updates.php';
+ps_dashboard_register_updates(__FILE__);
+
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/checks.php';
+require_once __DIR__ . '/includes/panel.php';
 require_once __DIR__ . '/includes/status-page.php';
 
 require_once __DIR__ . '/includes/panels/unauthorized-admin-users.php';
 require_once __DIR__ . '/includes/panels/software-status.php';
+require_once __DIR__ . '/includes/panels/plugin-status.php';
 require_once __DIR__ . '/includes/panels/environment.php';
+require_once __DIR__ . '/includes/panels/automatic-updates.php';
+require_once __DIR__ . '/includes/panels/cron-health.php';

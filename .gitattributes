@@ -3,8 +3,4 @@
 /.gitignore export-ignore
 /.github export-ignore
 /README.md export-ignore
-/RELEASING.md export-ignore
-/scripts export-ignore
-/tests export-ignore
-/.wordpress-org export-ignore
 /AGENTS.md export-ignore

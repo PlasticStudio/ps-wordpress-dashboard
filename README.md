@@ -1,11 +1,11 @@
 # PS Dashboard
 
-An opinionated WordPress dashboard for common metrics and configuration status.
+A WordPress health/status dashboard for PS/digital sites.
 
-To set the email domain, add this to `wp-config.php` before WordPress is loaded:
+Download `ps-dashboard-X.Y.Z.zip` from [GitHub Releases](https://github.com/PlasticStudio/ps-wordpress-dashboard/releases/latest), upload it through **Plugins > Add New > Upload Plugin**, and activate it.
 
-```php
-define('PS_DASHBOARD_ALLOWED_EMAIL_DOMAIN', 'example.com');
+For the first installation via WP-CLI, run this from the site's WordPress directory after release `v1.0.0` is published:
+
+```sh
+wp plugin install https://github.com/PlasticStudio/ps-wordpress-dashboard/releases/download/v1.0.0/ps-dashboard-1.0.0.zip --activate
 ```
-
-See [RELEASING.md](RELEASING.md) for release instructions.

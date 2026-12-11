@@ -1,0 +1,16 @@
+{
+    "name": "plasticstudio/ps-dashboard",
+    "description": "A WordPress health/status dashboard for PS/digital sites.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "yahnis-elsts/plugin-update-checker": "^6.0"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true
+    }
+}

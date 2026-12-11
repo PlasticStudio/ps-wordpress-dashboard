@@ -2,18 +2,6 @@
 
 defined('ABSPATH') || exit;
 
-function ps_dashboard_register_panel($title, $callback, $capability = 'manage_options', $issue_callback = null)
-{
-    global $ps_dashboard_panels;
-
-    $ps_dashboard_panels[] = [
-        'title' => $title,
-        'callback' => $callback,
-        'capability' => $capability,
-        'issue_callback' => $issue_callback,
-    ];
-}
-
 function ps_dashboard_is_ps_admin()
 {
     $allowed_domain = ps_dashboard_get_allowed_email_domain();
@@ -38,13 +26,7 @@ function ps_dashboard_get_issue_count()
     $count = 0;
 
     foreach ($ps_dashboard_panels ?: [] as $panel) {
-        if (
-            !empty($panel['issue_callback'])
-            && is_callable($panel['issue_callback'])
-            && current_user_can($panel['capability'])
-        ) {
-            $count += max(0, (int) call_user_func($panel['issue_callback']));
-        }
+        $count += $panel->get_issue_count();
     }
 
     return $count;
@@ -124,14 +106,7 @@ function ps_dashboard_render_status_page()
         </style>
 
         <?php foreach ($ps_dashboard_panels ?: [] as $panel) : ?>
-            <?php if (!current_user_can($panel['capability'])) : ?>
-                <?php continue; ?>
-            <?php endif; ?>
-
-            <section class="ps-dashboard-panel">
-                <h2><?php echo esc_html($panel['title']); ?></h2>
-                <?php call_user_func($panel['callback']); ?>
-            </section>
+            <?php $panel->render(); ?>
         <?php endforeach; ?>
     </div>
     <?php

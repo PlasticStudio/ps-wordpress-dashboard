@@ -1,0 +1,56 @@
+name: Package GitHub release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install production dependencies
+        run: |
+          composer validate --strict --no-check-publish
+          composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-plugins --optimize-autoloader
+
+      - name: Package plugin ZIP
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag '$RELEASE_TAG' must be vX.Y.Z (for example v1.0.0)." >&2
+            exit 1
+          fi
+          grep -Fxq " * Version: ${RELEASE_TAG#v}" ps-dashboard.php
+          grep -Fxq "Stable tag: ${RELEASE_TAG#v}" readme.txt
+          mkdir -p dist/ps-dashboard
+          cp ps-dashboard.php readme.txt LICENSE dist/ps-dashboard/
+          cp -R includes vendor dist/ps-dashboard/
+          cd dist
+          zip -qr "ps-dashboard-${RELEASE_TAG#v}.zip" ps-dashboard
+
+      - name: Attach installable ZIP to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "dist/ps-dashboard-${RELEASE_TAG#v}.zip" --clobber
