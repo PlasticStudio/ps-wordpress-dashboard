@@ -1,26 +1,46 @@
-name: Package GitHub release
+name: Release plugin
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: github-release-${{ github.event.release.tag_name }}
+  group: github-release-main
   cancel-in-progress: false
 
 jobs:
-  package:
-    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+  release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
+
+      - name: Read release version
+        id: version
+        run: |
+          version="$(sed -n 's/^ \* Version: //p' ps-dashboard.php)"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Plugin Version must be X.Y.Z." >&2
+            exit 1
+          fi
+          grep -Fxq "Stable tag: $version" readme.txt
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --json tagName > /dev/null 2>&1; then
+            echo "Release v$version already exists; bump the version to publish again."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up PHP and Composer
+        if: steps.version.outputs.publish == 'true'
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -28,29 +48,26 @@ jobs:
           coverage: none
 
       - name: Install production dependencies
+        if: steps.version.outputs.publish == 'true'
         run: |
           composer validate --strict --no-check-publish
           composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-plugins --optimize-autoloader
 
       - name: Package plugin ZIP
+        if: steps.version.outputs.publish == 'true'
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release tag '$RELEASE_TAG' must be vX.Y.Z (for example v1.0.0)." >&2
-            exit 1
-          fi
-          grep -Fxq " * Version: ${RELEASE_TAG#v}" ps-dashboard.php
-          grep -Fxq "Stable tag: ${RELEASE_TAG#v}" readme.txt
           mkdir -p dist/ps-dashboard
           cp ps-dashboard.php readme.txt LICENSE dist/ps-dashboard/
           cp -R includes vendor dist/ps-dashboard/
           cd dist
           zip -qr "ps-dashboard-${RELEASE_TAG#v}.zip" ps-dashboard
 
-      - name: Attach installable ZIP to the GitHub release
+      - name: Publish tagged GitHub release
+        if: steps.version.outputs.publish == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" "dist/ps-dashboard-${RELEASE_TAG#v}.zip" --clobber
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" "dist/ps-dashboard-${RELEASE_TAG#v}.zip" \
+            --target "$GITHUB_SHA" --title "$RELEASE_TAG" --generate-notes --latest

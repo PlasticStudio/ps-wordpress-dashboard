@@ -14,6 +14,13 @@ function ps_dashboard_register_updates($plugin_file) {
         'ps-dashboard'
     );
 
+    $token = defined('PS_DASHBOARD_GITHUB_TOKEN')
+        ? PS_DASHBOARD_GITHUB_TOKEN
+        : getenv('PS_DASHBOARD_GITHUB_TOKEN');
+    if (is_string($token) && trim($token) !== '') {
+        $checker->setAuthentication(trim($token));
+    }
+
     $api = $checker->getVcsApi();
     $api->enableReleaseAssets(
         '/^ps-dashboard-\d+\.\d+\.\d+\.zip$/',

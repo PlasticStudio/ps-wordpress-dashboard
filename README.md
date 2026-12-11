@@ -4,11 +4,59 @@ A WordPress health/status dashboard for PS/digital sites.
 
 Download `ps-dashboard-X.Y.Z.zip` from [GitHub Releases](https://github.com/PlasticStudio/ps-wordpress-dashboard/releases/latest), upload it through **Plugins > Add New > Upload Plugin**, and activate it.
 
-For the first installation via WP-CLI, run this from the site's WordPress directory after release `v1.0.0` is published:
+For a public repository, run this from the site's WordPress directory after release `v1.0.0` is published:
 
 ```sh
 wp plugin install https://github.com/PlasticStudio/ps-wordpress-dashboard/releases/download/v1.0.0/ps-dashboard-1.0.0.zip --activate
 ```
+
+## New releases
+
+1. Set `Version` in `ps-dashboard.php` and `Stable tag` in `readme.txt` to the same new `X.Y.Z` version, without a `v` prefix (for example, `1.0.1`).
+2. Add the release notes under that version in the `readme.txt` changelog. If dependencies changed, include the updated `composer.json` and `composer.lock`.
+3. Commit and push or merge the changes to `main`.
+
+The **Release plugin** GitHub Actions workflow installs the locked production dependencies, builds `ps-dashboard-X.Y.Z.zip`, and publishes it with a `vX.Y.Z` tag and generated release notes. The version must not already have a GitHub release; existing releases are skipped, so code changes alone do not publish a new version.
+
+Check the workflow result and release ZIP in GitHub. A failed run can be retried, or the workflow can be run manually with `main` selected. GitHub Actions must be enabled and allowed to use the workflow's `contents: write` permission; it uses the built-in `GITHUB_TOKEN`, with no separate release token required.
+
+## Private repository installation and updates
+
+Private GitHub releases require an API token. SSH deploy keys only authenticate Git operations, so they cannot authenticate the updater's HTTPS API requests.
+
+Create a [fine-grained GitHub personal access token](https://github.com/settings/personal-access-tokens/new) owned by an account with access to the repository. Select `PlasticStudio` as the resource owner, restrict access to `ps-wordpress-dashboard`, and grant **Contents: Read-only** (Metadata access is included). Complete any organisation approval required for the token.
+
+Set the server environment variable `PS_DASHBOARD_GITHUB_TOKEN` for both PHP/web requests and the cron/WP-CLI runner. The updater reads it automatically. Alternatively, define the constant in `wp-config.php`, before WordPress loads:
+
+```php
+define('PS_DASHBOARD_GITHUB_TOKEN', getenv('PS_DASHBOARD_GITHUB_TOKEN') ?: '');
+```
+
+If the host cannot provide environment variables, the constant can contain the token directly in the server's untracked `wp-config.php`. The constant takes precedence over the environment variable. Keep the token out of the plugin repository, WordPress options, and download URLs. When a token expires or is revoked, replace it in the same location.
+
+For the first installation, download the packaged ZIP while signed into GitHub, copy it to the server, and install the local file:
+
+```sh
+wp plugin install /path/to/ps-dashboard-1.0.0.zip --activate
+```
+
+If [GitHub CLI](https://cli.github.com/) is available on the server, download the private release directly using the configured token:
+
+```sh
+(
+    set -e
+    GH_TOKEN="$(wp eval 'echo defined("PS_DASHBOARD_GITHUB_TOKEN") ? PS_DASHBOARD_GITHUB_TOKEN : getenv("PS_DASHBOARD_GITHUB_TOKEN");')"
+    export GH_TOKEN
+    : "${GH_TOKEN:?PS_DASHBOARD_GITHUB_TOKEN is not configured}"
+    plugin_download_dir="$(mktemp -d)"
+    trap 'rm -rf "$plugin_download_dir"' EXIT
+    gh release download v1.0.0 --repo PlasticStudio/ps-wordpress-dashboard \
+        --pattern ps-dashboard-1.0.0.zip --dir "$plugin_download_dir"
+    wp plugin install "$plugin_download_dir/ps-dashboard-1.0.0.zip" --activate
+)
+```
+
+Subsequent updates use the same token through Plugin Update Checker and appear in WordPress. Use **Check for updates** on the Plugins page after configuring access. Sites do not need GitHub CLI for these updates.
 
 ## Site-specific panels
 
